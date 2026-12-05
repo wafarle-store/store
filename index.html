@@ -437,7 +437,7 @@
       currentLocation: storage.get('wafarle_current_location', null),
       currentSessionId: null,
       currentUserEmail: storage.get('wafarle_user_email', ''),
-      firebaseUrl: storage.get('wafarle_firebase_url', ''),
+      firebaseUrl: storage.get('wafarle_firebase_url', '') || 'https://wafarle-store-4bdc3-default-rtdb.europe-west1.firebasedatabase.app',
       selectedCategory: 'الكل',
       searchQuery: '',
       activeAdminTab: 'locations'
