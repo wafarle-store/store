@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر وفرلي للتسوق</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+  <!-- 1. WELCOME SCREEN -->
+  <section id="welcome-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white">
+    <div class="max-w-lg w-full bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-8 text-center shadow-2xl fade-in">
+      <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-white text-emerald-600 flex items-center justify-center shadow-lg">
+        <i data-lucide="shopping-bag" class="w-10 h-10"></i>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold mb-3 leading-tight">
+        أهلاً بك في متجر وفرلي للتسوق
+      </h1>
+      <p class="text-emerald-50 text-base sm:text-lg mb-8 leading-relaxed">
+        موبايلات، فواكه طازجة، وتقنيات حديثة في مكان واحد.
+      </p>
+
+      <button id="btn-welcome-next" type="button" class="w-full py-4 px-6 rounded-2xl bg-white text-emerald-700 font-extrabold text-lg shadow-xl hover:bg-emerald-50 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <span>التالي</span>
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+      </button>
+
+      <div class="mt-6 pt-5 border-t border-white/15 flex items-center justify-between text-xs text-emerald-100">
+        <span>متجر وفرلي للتسوق</span>
+        <button id="btn-welcome-login" type="button" class="underline hover:text-white transition flex items-center gap-1">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          تسجيل الدخول
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. LOCATION PERMISSION SCREEN -->
+  <section id="location-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50">
+    <div class="max-w-lg w-full bg-white rounded-3xl p-8 shadow-xl border border-slate-100 text-center fade-in">
+      <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center pulse-ring">
+        <i data-lucide="map-pin" class="w-10 h-10"></i>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 mb-3">
+        صلاحية الوصول للموقع
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
+        يرجى السماح بالوصول إلى موقعك الجغرافي للدخول إلى المتجر وحفظ موقع التوصيل الخاص بك.
+      </p>
+
+      <div id="location-status-box" class="hidden mb-5 p-4 rounded-2xl text-sm text-right"></div>
+
+      <button id="btn-request-location" type="button" class="w-full py-4 px-6 rounded-2xl bg-emerald-600 text-white font-bold text-base shadow-lg shadow-emerald-600/25 hover:bg-emerald-700 active:scale-[0.98] transition flex items-center justify-center gap-2 mb-3">
+        <i data-lucide="navigation" class="w-5 h-5"></i>
+        <span id="btn-location-text">السماح والدخول للمتجر</span>
+      </button>
+
+      <button id="btn-location-back" type="button" class="mt-3 text-xs text-slate-400 hover:text-slate-600 transition">
+        رجوع
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. MAIN STOREFRONT -->
+  <div id="store-screen" class="hidden flex-1 flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold text-slate-900">متجر وفرلي</h1>
+            <button id="btn-header-location" type="button" class="text-xs text-slate-500 hover:text-emerald-600 flex items-center gap-1 transition">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span id="header-location-label">الموقع محفوظ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Actions -->
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+          <div class="relative flex-1 sm:w-64">
+            <input id="search-input" type="text" placeholder="ابحث عن منتج..." class="w-full pl-3 pr-9 py-2 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-emerald-500 focus:outline-none text-sm transition" />
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+          </div>
+
+          <button id="btn-open-cart" type="button" class="relative p-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition flex items-center gap-1.5 font-bold text-sm">
+            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+            <span class="hidden md:inline">السلة</span>
+            <span id="cart-badge" class="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] leading-none">0</span>
+          </button>
+
+          <button id="btn-open-login" type="button" class="p-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 text-sm font-semibold">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span id="header-user-label" class="hidden md:inline">تسجيل الدخول</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Categories Bar -->
+      <div class="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto no-scrollbar" id="category-tabs">
+        <!-- Populated by JS -->
+      </div>
+    </header>
+
+    <!-- Store Hero Banner -->
+    <div class="max-w-7xl mx-auto w-full px-4 pt-5">
+      <div class="rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-700 text-white p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold mb-1">مرحباً بك في متجر وفرلي</h2>
+          <p class="text-emerald-100 text-sm">تصفح أحدث الموبايلات، التقنيات، والفواكه الطازجة.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="products-heading" class="text-lg font-extrabold text-slate-800">جميع المنتجات</h3>
+        <span id="products-count" class="text-xs text-slate-500 font-semibold"></span>
+      </div>
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- 4. CART & CHECKOUT MODAL -->
+  <div id="cart-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-white h-full flex flex-col shadow-2xl fade-in">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-emerald-600"></i>
+          <h3 class="text-lg font-extrabold">سلة التسوق</h3>
+        </div>
+        <button id="btn-close-cart" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <!-- Cart items -->
+      </div>
+
+      <div id="cart-footer" class="p-4 border-t border-slate-100 bg-slate-50 space-y-3">
+        <div class="flex items-center justify-between text-base font-extrabold">
+          <span>المجموع الكلي:</span>
+          <span id="cart-total" class="text-emerald-700">0 د.ع</span>
+        </div>
+
+        <!-- Customer Details Form -->
+        <form id="checkout-form" class="space-y-2.5 pt-2 border-t border-slate-200">
+          <input id="checkout-name" type="text" required placeholder="الاسم الكامل *" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:border-emerald-500 focus:outline-none" />
+          <input id="checkout-phone" type="tel" required placeholder="رقم الهاتف *" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:border-emerald-500 focus:outline-none" />
+          <input id="checkout-notes" type="text" placeholder="ملاحظات (اختياري)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:border-emerald-500 focus:outline-none" />
+
+          <div id="checkout-location-preview" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-between">
+            <!-- Populated by JS -->
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm hover:bg-emerald-700 transition shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>تأكيد الطلب</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. NORMAL LOGIN MODAL (Email & Password) -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">تسجيل الدخول</h3>
+            <p class="text-xs text-slate-500">ادخل بحسابك لمتابعة التسوق</p>
+          </div>
+        </div>
+        <button id="btn-close-login" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="login-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+          <input id="login-email" type="email" required placeholder="name@example.com" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:outline-none text-left" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+          <input id="login-password" type="password" required placeholder="••••••••" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:outline-none text-left" />
+        </div>
+        <div id="login-error" class="hidden text-xs text-rose-600 font-bold"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition">
+          دخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. ADMIN DASHBOARD -->
+  <section id="admin-screen" class="hidden min-h-screen bg-slate-100 flex flex-col">
+    <header class="bg-slate-900 text-white px-4 py-3.5 shadow">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base sm:text-lg">لوحة الأدمن - متجر وفرلي</h2>
+            <p class="text-xs text-slate-400">سجل دخول وخروج الزبائن وإحداثياتهم الدقيقة</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="db-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-emerald-400 border border-slate-700">
+            تخزين محلي نشط
+          </span>
+          <button id="btn-back-to-store" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            العودة للمتجر
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+      <!-- Stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-semibold">المواقع المسجلة</div>
+            <div id="stat-locations" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="map-pin" class="w-6 h-6"></i>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-semibold">الطلبات</div>
+            <div id="stat-orders" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="package" class="w-6 h-6"></i>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-semibold">المنتجات</div>
+            <div id="stat-products" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+        <button data-admin-tab="locations" type="button" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white transition">
+          المواقع وأوقات الدخول والخروج 📍
+        </button>
+        <button data-admin-tab="products" type="button" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 hover:bg-slate-200 transition">
+          إدارة المنتجات 📦
+        </button>
+        <button data-admin-tab="database" type="button" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 hover:bg-slate-200 transition">
+          ربط قاعدة البيانات ☁️
+        </button>
+      </div>
+
+      <!-- TAB 1: Customer Locations (Entry/Exit Time & Coordinates -> Google Maps) -->
+      <div id="admin-tab-locations" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-slate-800">المواقع المسجلة (اضغط على الإحداثيات للانتقال إلى خرائط Google)</h3>
+          <button id="btn-clear-records" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold transition">
+            مسح السجل
+          </button>
+        </div>
+        <div id="admin-locations-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- TAB 2: Manage Products -->
+      <div id="admin-tab-products" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-extrabold mb-4">إضافة منتج جديد</h3>
+          <form id="add-product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input id="prod-name" type="text" required placeholder="اسم المنتج" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:outline-none" />
+            <select id="prod-category" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:outline-none bg-white">
+              <option value="موبايلات">موبايلات</option>
+              <option value="فواكه">فواكه</option>
+              <option value="تقنيات">تقنيات</option>
+              <option value="عروض سريعة">عروض سريعة</option>
+            </select>
+            <input id="prod-price" type="number" required min="250" step="250" placeholder="السعر (د.ع)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:outline-none" />
+            <input id="prod-emoji" type="text" placeholder="إيموجي (مثلاً 📱)" value="🛍️" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:outline-none" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition">
+              + إضافة المنتج
+            </button>
+          </form>
+        </div>
+
+        <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- TAB 3: Cloud Database Config -->
+      <div id="admin-tab-database" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-2xl space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">ربط قاعدة بيانات سحابية (Firebase Realtime DB)</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              عند رفع الموقع على <strong>GitHub</strong> و <strong>Vercel / Netlify</strong>، ضع رابط قاعدة بيانات Firebase هنا لتصل إحداثيات كل الزبائن وأوقات دخولهم وخروجهم إلى صفحتك فوراً من أي جهاز.
+            </p>
+          </div>
+        </div>
+
+        <form id="db-config-form" class="space-y-3 pt-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رابط Firebase Realtime Database URL</label>
+            <input id="firebase-url-input" type="url" placeholder="https://your-project-id-default-rtdb.firebaseio.com" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:outline-none text-left" dir="ltr" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition">
+              حفظ ومزامنة السجل
+            </button>
+            <button id="btn-reset-db" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 transition">
+              إلغاء الربط (العودة للمحلي)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Success Modal -->
+  <div id="order-success-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl fade-in">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+      </div>
+      <h3 class="text-2xl font-extrabold text-slate-900 mb-2">تم استلام طلبك بنجاح!</h3>
+      <p class="text-sm text-slate-600 mb-4">
+        تم تسجيل طلبك وموقعك الجغرافي بنجاح.
+      </p>
+      <div id="order-success-details" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 mb-5 text-right space-y-1"></div>
+      <button id="btn-close-success" type="button" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition">
+        متابعة التسوق
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Admin Secret Login Credentials
+    const ADMIN_EMAIL = 'admin@w.com';
+    const ADMIN_PASS = 'w1234';
+
+    // Safe Storage Helper
+    const storage = {
+      get(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+    };
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'p1', name: 'آيفون 15 برو ماكس 256GB', category: 'موبايلات', price: 1450000, emoji: '📱', desc: 'ضمان رسمي' },
+      { id: 'p2', name: 'سامسونج جالاكسي S24 ألترا', category: 'موبايلات', price: 1320000, emoji: '📲', desc: 'شاشة AMOLED مع قلم S-Pen' },
+      { id: 'p3', name: 'سماعة AirPods Pro الجيل الثاني', category: 'تقنيات', price: 285000, emoji: '🎧', desc: 'عزل ضوضاء احترافي' },
+      { id: 'p4', name: 'ساعة ذكية Watch Ultra', category: 'تقنيات', price: 95000, emoji: '⌚', desc: 'مقاومة للماء وشحن سريع' },
+      { id: 'p5', name: 'باور بانك Anker 20000mAh', category: 'تقنيات', price: 55000, emoji: '🔋', desc: 'شحن سريع 65 واط' },
+      { id: 'p6', name: 'سلة تفاح أحمر طازج (2 كغم)', category: 'فواكه', price: 5000, emoji: '🍎', desc: 'قطف اليوم ومبرد' },
+      { id: 'p7', name: 'موز إكوادوري درجة أولى (2 كغم)', category: 'فواكه', price: 4500, emoji: '🍌', desc: 'طازج ومختار بعناية' },
+      { id: 'p8', name: 'فراولة طازجة عبوة عائلية', category: 'فواكه', price: 6000, emoji: '🍓', desc: 'حلوة وطازجة يومياً' },
+      { id: 'p9', name: 'برتقال عصير طازج (3 كغم)', category: 'فواكه', price: 4000, emoji: '🍊', desc: 'غني بفيتامين C' },
+      { id: 'p10', name: 'شاحن سريع Type-C أصلي', category: 'عروض سريعة', price: 18000, emoji: '🔌', desc: 'جودة عالية' },
+      { id: 'p11', name: 'شاومي ريدمي نوت 13 برو', category: 'موبايلات', price: 340000, emoji: '📱', desc: 'كاميرا 200 ميجابكسل' },
+      { id: 'p12', name: 'رمان حلو فاخر (2 كغم)', category: 'فواكه', price: 5500, emoji: '🫐', desc: 'موسمي طازج' }
+    ];
+
+    const CATEGORIES = ['الكل', 'موبايلات', 'فواكه', 'تقنيات', 'عروض سريعة'];
+
+    // App State
+    let state = {
+      products: storage.get('wafarle_products', DEFAULT_PRODUCTS),
+      records: storage.get('wafarle_records', []),
+      cart: storage.get('wafarle_cart', []),
+      currentLocation: storage.get('wafarle_current_location', null),
+      currentSessionId: null,
+      currentUserEmail: storage.get('wafarle_user_email', ''),
+      firebaseUrl: storage.get('wafarle_firebase_url', ''),
+      selectedCategory: 'الكل',
+      searchQuery: '',
+      activeAdminTab: 'locations'
+    };
+
+    function formatPrice(num) {
+      return Number(num || 0).toLocaleString('en-US') + ' د.ع';
+    }
+
+    function formatDateTime(isoStr) {
+      if (!isoStr) return 'متواجد حالياً';
+      return new Date(isoStr).toLocaleString('ar-IQ', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+        ? 'bg-slate-800 text-white'
+        : 'bg-emerald-600 text-white';
+      toast.className = `${colors} px-4 py-3 rounded-2xl shadow-xl text-sm font-bold text-center fade-in pointer-events-auto`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
+    }
+
+    function showScreen(screenId) {
+      ['welcome-screen', 'location-screen', 'store-screen', 'admin-screen'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== screenId);
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Cloud Sync (Firebase Realtime DB if configured)
+    async function syncRecordToCloud(record) {
+      if (!state.firebaseUrl || !state.firebaseUrl.startsWith('https://')) return;
+      const base = state.firebaseUrl.replace(/\/+$/, '');
+      try {
+        await fetch(`${base}/wafarle_records/${record.id}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+      } catch (err) {
+        // Keep local copy
+      }
+    }
+
+    async function fetchRecordsFromCloud() {
+      if (!state.firebaseUrl || !state.firebaseUrl.startsWith('https://')) return;
+      const base = state.firebaseUrl.replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${base}/wafarle_records.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          const cloudList = Object.values(data).sort((a, b) => new Date(b.entryTime || b.createdAt) - new Date(a.entryTime || a.createdAt));
+          state.records = cloudList;
+          storage.set('wafarle_records', state.records);
+          renderAdmin();
+        }
+      } catch (err) {
+        // Keep local records
+      }
+    }
+
+    // Save Location & Entry Time
+    function saveLocationVisit(loc) {
+      state.currentLocation = loc;
+      storage.set('wafarle_current_location', loc);
+
+      const nowIso = new Date().toISOString();
+      const sessionId = 'loc_' + Date.now();
+      state.currentSessionId = sessionId;
+
+      const record = {
+        id: sessionId,
+        type: 'visit',
+        customerName: state.currentUserEmail ? state.currentUserEmail : 'زائر',
+        phone: '—',
+        notes: '',
+        lat: loc.lat,
+        lng: loc.lng,
+        accuracy: loc.accuracy || null,
+        entryTime: nowIso,
+        exitTime: null,
+        items: [],
+        total: 0,
+        status: 'دخل للمتجر',
+        createdAt: nowIso
+      };
+
+      state.records.unshift(record);
+      storage.set('wafarle_records', state.records);
+      syncRecordToCloud(record);
+      updateLocationUI();
+    }
+
+    // Record Exit Time automatically when user leaves or closes tab
+    function markCurrentSessionExit() {
+      if (!state.currentSessionId) return;
+      const rec = state.records.find(r => r.id === state.currentSessionId);
+      if (rec) {
+        rec.exitTime = new Date().toISOString();
+        storage.set('wafarle_records', state.records);
+        if (state.firebaseUrl && state.firebaseUrl.startsWith('https://')) {
+          const base = state.firebaseUrl.replace(/\/+$/, '');
+          try {
+            fetch(`${base}/wafarle_records/${rec.id}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(rec),
+              keepalive: true
+            });
+          } catch (e) {}
+        }
+      }
+    }
+
+    window.addEventListener('pagehide', markCurrentSessionExit);
+    window.addEventListener('beforeunload', markCurrentSessionExit);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        markCurrentSessionExit();
+      }
+    });
+
+    function updateLocationUI() {
+      const label = document.getElementById('header-location-label');
+      const preview = document.getElementById('checkout-location-preview');
+      if (state.currentLocation) {
+        const { lat, lng } = state.currentLocation;
+        const coordsText = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        label.textContent = `موقعك: ${coordsText}`;
+        const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+        preview.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
+            <span>إحداثياتك: <strong dir="ltr">${coordsText}</strong></span>
+          </div>
+          <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-emerald-700">خرائط Google</a>
+        `;
+      } else {
+        label.textContent = 'تحديد الموقع';
+        preview.innerHTML = `
+          <span class="text-amber-700">يرجى تحديد الموقع</span>
+          <button type="button" id="btn-checkout-set-loc" class="underline font-bold text-amber-800">تحديد الآن</button>
+        `;
+        const btn = document.getElementById('btn-checkout-set-loc');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            document.getElementById('cart-modal').classList.add('hidden');
+            showScreen('location-screen');
+          });
+        }
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Geolocation Request
+    function requestUserLocation() {
+      const statusBox = document.getElementById('location-status-box');
+      const btnText = document.getElementById('btn-location-text');
+
+      if (!navigator.geolocation) {
+        statusBox.className = 'mb-5 p-4 rounded-2xl text-sm text-right bg-rose-50 text-rose-700 border border-rose-200';
+        statusBox.textContent = 'متصفحك لا يدعم خدمة تحديد الموقع الجغرافي.';
+        statusBox.classList.remove('hidden');
+        return;
+      }
+
+      btnText.textContent = 'جاري تحديد موقعك...';
+      statusBox.classList.add('hidden');
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const loc = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+            accuracy: Math.round(position.coords.accuracy)
+          };
+          saveLocationVisit(loc);
+          btnText.textContent = 'تم الحفظ بنجاح!';
+          showToast('تم حفظ موقعك بنجاح 📍');
+          showScreen('store-screen');
+          renderStore();
+        },
+        () => {
+          btnText.textContent = 'إعادة المحاولة';
+          statusBox.className = 'mb-5 p-4 rounded-2xl text-sm text-right bg-amber-50 text-amber-800 border border-amber-200';
+          statusBox.textContent = 'يجب السماح بصلاحية الوصول للموقع من المتصفح للدخول إلى المتجر.';
+          statusBox.classList.remove('hidden');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    // Render Categories & Products
+    function renderStore() {
+      const userLabel = document.getElementById('header-user-label');
+      if (userLabel) {
+        userLabel.textContent = state.currentUserEmail ? state.currentUserEmail.split('@')[0] : 'تسجيل الدخول';
+      }
+
+      const tabsEl = document.getElementById('category-tabs');
+      tabsEl.innerHTML = CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `<button type="button" data-cat="${cat}" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition ${
+          active
+            ? 'bg-emerald-600 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }">${cat}</button>`;
+      }).join('');
+
+      tabsEl.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderStore();
+        });
+      });
+
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.products.filter(p => {
+        const matchCat = state.selectedCategory === 'الكل' || p.category === state.selectedCategory;
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      document.getElementById('products-heading').textContent =
+        state.selectedCategory === 'الكل' ? 'جميع المنتجات' : `قسم ${state.selectedCategory}`;
+      document.getElementById('products-count').textContent = `${filtered.length} منتج`;
+
+      const grid = document.getElementById('products-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-semibold">لا توجد منتجات مطابقة لبحثك.</div>`;
+      } else {
+        grid.innerHTML = filtered.map(p => {
+          const inCart = state.cart.find(c => c.id === p.id);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+              <div>
+                <div class="h-32 rounded-xl bg-gradient-to-br from-slate-50 to-emerald-50/60 flex items-center justify-center text-5xl mb-3 relative">
+                  <span>${p.emoji || '🛍️'}</span>
+                  <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-white/90 text-slate-600 text-[11px] font-bold border border-slate-100">
+                    ${p.category}
+                  </span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base mb-1">${p.name}</h4>
+                <p class="text-xs text-slate-500 mb-3">${p.desc || ''}</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                <span class="font-extrabold text-emerald-700 text-sm sm:text-base">${formatPrice(p.price)}</span>
+                ${
+                  inCart
+                    ? `<div class="flex items-center gap-1.5 bg-emerald-50 rounded-xl p-1 border border-emerald-200">
+                        <button type="button" data-qty-dec="${p.id}" class="w-7 h-7 rounded-lg bg-white text-emerald-700 font-bold hover:bg-emerald-100">-</button>
+                        <span class="px-1.5 text-xs font-extrabold text-emerald-900">${inCart.qty}</span>
+                        <button type="button" data-qty-inc="${p.id}" class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">+</button>
+                      </div>`
+                    : `<button type="button" data-add-cart="${p.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 active:scale-95 transition flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        أضف للسلة
+                      </button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      grid.querySelectorAll('[data-add-cart]').forEach(btn => {
+        btn.addEventListener('click', () => addToCart(btn.dataset.addCart));
+      });
+      grid.querySelectorAll('[data-qty-inc]').forEach(btn => {
+        btn.addEventListener('click', () => updateCartQty(btn.dataset.qtyInc, 1));
+      });
+      grid.querySelectorAll('[data-qty-dec]').forEach(btn => {
+        btn.addEventListener('click', () => updateCartQty(btn.dataset.qtyDec, -1));
+      });
+
+      updateCartBadge();
+      updateLocationUI();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function addToCart(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = state.cart.find(c => c.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: prod.id, name: prod.name, price: prod.price, emoji: prod.emoji, qty: 1 });
+      }
+      storage.set('wafarle_cart', state.cart);
+      showToast(`تمت إضافة "${prod.name}" للسلة`);
+      renderStore();
+      renderCart();
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = state.cart.findIndex(c => c.id === productId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      storage.set('wafarle_cart', state.cart);
+      renderStore();
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cart-badge').textContent = totalItems;
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const footer = document.getElementById('cart-footer');
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+            <i data-lucide="shopping-bag" class="w-12 h-12 mb-3 opacity-50"></i>
+            <p class="font-bold text-slate-600">سلتك فارغة حالياً</p>
+          </div>
+        `;
+        footer.classList.add('hidden');
+      } else {
+        footer.classList.remove('hidden');
+        container.innerHTML = state.cart.map(item => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${item.emoji || '🛍️'}</span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">${item.name}</div>
+                <div class="text-xs text-emerald-700 font-bold">${formatPrice(item.price * item.qty)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-cart-dec="${item.id}" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold">-</button>
+              <span class="px-1.5 text-xs font-extrabold">${item.qty}</span>
+              <button type="button" data-cart-inc="${item.id}" class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold">+</button>
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-cart-inc]').forEach(b => b.addEventListener('click', () => updateCartQty(b.dataset.cartInc, 1)));
+        container.querySelectorAll('[data-cart-dec]').forEach(b => b.addEventListener('click', () => updateCartQty(b.dataset.cartDec, -1)));
+
+        const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+        document.getElementById('cart-total').textContent = formatPrice(total);
+      }
+      updateLocationUI();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Admin Rendering
+    function renderAdmin() {
+      const locCount = state.records.filter(r => r.lat && r.lng).length;
+      const orderCount = state.records.filter(r => r.type === 'order').length;
+      document.getElementById('stat-locations').textContent = locCount;
+      document.getElementById('stat-orders').textContent = orderCount;
+      document.getElementById('stat-products').textContent = state.products.length;
+
+      const dbPill = document.getElementById('db-status-pill');
+      if (state.firebaseUrl && state.firebaseUrl.startsWith('https://')) {
+        dbPill.textContent = 'متصل بـ Firebase ☁️';
+        document.getElementById('firebase-url-input').value = state.firebaseUrl;
+      } else {
+        dbPill.textContent = 'تخزين محلي نشط';
+      }
+
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.adminTab === state.activeAdminTab;
+        btn.className = `admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition ${
+          isActive ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'
+        }`;
+      });
+      ['locations', 'products', 'database'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', state.activeAdminTab !== t);
+      });
+
+      const listEl = document.getElementById('admin-locations-list');
+      if (state.records.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
+            لا توجد مواقع مسجلة بعد.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = state.records.map(rec => {
+          const hasCoords = typeof rec.lat === 'number' && typeof rec.lng === 'number';
+          const mapUrl = hasCoords ? `https://www.google.com/maps?q=${rec.lat},${rec.lng}` : '#';
+          const coordsDisplay = hasCoords ? `${rec.lat.toFixed(6)}, ${rec.lng.toFixed(6)}` : 'غير محدد';
+          const entryFormatted = formatDateTime(rec.entryTime || rec.createdAt);
+          const exitFormatted = rec.exitTime ? formatDateTime(rec.exitTime) : 'متواجد حالياً';
+          const isOrder = rec.type === 'order';
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div>
+                    <h4 class="font-extrabold text-slate-900 text-base">${rec.customerName}</h4>
+                    ${rec.phone && rec.phone !== '—' ? `<div class="text-xs text-slate-600 mt-0.5" dir="ltr">${rec.phone}</div>` : ''}
+                  </div>
+                  ${isOrder ? `<div class="font-extrabold text-emerald-700 text-sm">${formatPrice(rec.total)}</div>` : ''}
+                </div>
+
+                <!-- Entry & Exit Times -->
+                <div class="grid grid-cols-2 gap-2 mb-3 text-xs">
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="text-slate-500 font-semibold mb-0.5">وقت الدخول</div>
+                    <div class="font-bold text-slate-900">${entryFormatted}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="text-slate-500 font-semibold mb-0.5">وقت الخروج</div>
+                    <div class="font-bold ${rec.exitTime ? 'text-slate-900' : 'text-emerald-600'}">${exitFormatted}</div>
+                  </div>
+                </div>
+
+                ${
+                  isOrder && rec.items && rec.items.length
+                    ? `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-700 mb-3 space-y-1">
+                        ${rec.items.map(i => `<div class="flex justify-between"><span>${i.emoji || ''} ${i.name} × ${i.qty}</span><span class="font-bold">${formatPrice(i.price * i.qty)}</span></div>`).join('')}
+                      </div>`
+                    : ''
+                }
+
+                <!-- Clickable Coordinates -> Direct to Google Maps -->
+                ${
+                  hasCoords
+                    ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition group">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                            <div>
+                              <div class="text-[11px] text-emerald-700 font-bold">الإحداثيات الدقيقة (اضغط لفتح خرائط Google)</div>
+                              <div class="text-sm font-extrabold text-slate-900" dir="ltr">${coordsDisplay}</div>
+                            </div>
+                          </div>
+                          <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold group-hover:bg-emerald-700 flex items-center gap-1 shrink-0">
+                            خرائط Google
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                          </span>
+                        </div>
+                      </a>`
+                    : `<div class="p-3 rounded-xl bg-slate-100 text-xs text-slate-500">لا توجد إحداثيات</div>`
+                }
+              </div>
+
+              <div class="flex items-center justify-end pt-2 border-t border-slate-100 text-xs">
+                <button type="button" data-delete-rec="${rec.id}" class="text-rose-600 hover:underline font-bold">حذف</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-delete-rec]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.records = state.records.filter(x => x.id !== btn.dataset.deleteRec);
+            storage.set('wafarle_records', state.records);
+            renderAdmin();
+          });
+        });
+      }
+
+      const adminProdsEl = document.getElementById('admin-products-list');
+      adminProdsEl.innerHTML = state.products.map(p => `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">${p.emoji || '🛍️'}</span>
+            <div>
+              <div class="font-bold text-sm text-slate-900">${p.name}</div>
+              <div class="text-xs text-slate-500">${p.category} • <span class="text-emerald-700 font-bold">${formatPrice(p.price)}</span></div>
+            </div>
+          </div>
+          <button type="button" data-del-prod="${p.id}" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="حذف المنتج">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      adminProdsEl.querySelectorAll('[data-del-prod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.products = state.products.filter(p => p.id !== btn.dataset.delProd);
+          storage.set('wafarle_products', state.products);
+          renderAdmin();
+          renderStore();
+          showToast('تم حذف المنتج');
+        });
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Event Listeners Setup
+    document.getElementById('btn-welcome-next').addEventListener('click', () => {
+      showScreen('location-screen');
+    });
+
+    document.getElementById('btn-location-back').addEventListener('click', () => {
+      showScreen('welcome-screen');
+    });
+
+    document.getElementById('btn-request-location').addEventListener('click', requestUserLocation);
+
+    document.getElementById('btn-header-location').addEventListener('click', () => {
+      showScreen('location-screen');
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderStore();
+    });
+
+    // Cart Modal Controls
+    document.getElementById('btn-open-cart').addEventListener('click', () => {
+      renderCart();
+      document.getElementById('cart-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-cart').addEventListener('click', () => {
+      document.getElementById('cart-modal').classList.add('hidden');
+    });
+
+    // Checkout Form Submit
+    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.cart.length === 0) return;
+
+      const name = document.getElementById('checkout-name').value.trim();
+      const phone = document.getElementById('checkout-phone').value.trim();
+      const notes = document.getElementById('checkout-notes').value.trim();
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const nowIso = new Date().toISOString();
+
+      const orderRecord = {
+        id: 'ord_' + Date.now(),
+        type: 'order',
+        customerName: name,
+        phone: phone,
+        notes: notes,
+        lat: state.currentLocation ? state.currentLocation.lat : null,
+        lng: state.currentLocation ? state.currentLocation.lng : null,
+        accuracy: state.currentLocation ? state.currentLocation.accuracy : null,
+        entryTime: nowIso,
+        exitTime: null,
+        items: [...state.cart],
+        total: total,
+        status: 'طلب جديد',
+        createdAt: nowIso
+      };
+
+      state.records.unshift(orderRecord);
+      storage.set('wafarle_records', state.records);
+      syncRecordToCloud(orderRecord);
+
+      state.cart = [];
+      storage.set('wafarle_cart', []);
+      document.getElementById('checkout-form').reset();
+      document.getElementById('cart-modal').classList.add('hidden');
+
+      const detailsEl = document.getElementById('order-success-details');
+      detailsEl.innerHTML = `
+        <div><strong>الزبون:</strong> ${orderRecord.customerName}</div>
+        <div><strong>المبلغ:</strong> ${formatPrice(orderRecord.total)}</div>
+        <div><strong>الموقع المحفوظ:</strong> <span dir="ltr">${orderRecord.lat ? `${orderRecord.lat.toFixed(5)}, ${orderRecord.lng.toFixed(5)}` : 'غير محدد'}</span></div>
+      `;
+      document.getElementById('order-success-modal').classList.remove('hidden');
+      renderStore();
+    });
+
+    document.getElementById('btn-close-success').addEventListener('click', () => {
+      document.getElementById('order-success-modal').classList.add('hidden');
+    });
+
+    // Normal Login Modal Controls
+    function openLoginModal() {
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-form').reset();
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-welcome-login').addEventListener('click', openLoginModal);
+    document.getElementById('btn-open-login').addEventListener('click', openLoginModal);
+    document.getElementById('btn-close-login').addEventListener('click', () => {
+      document.getElementById('login-modal').classList.add('hidden');
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value.trim();
+
+      if (!email || !pass) return;
+
+      document.getElementById('login-modal').classList.add('hidden');
+
+      // Check if Admin credentials
+      if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        showScreen('admin-screen');
+        fetchRecordsFromCloud();
+        renderAdmin();
+        showToast('تم تسجيل الدخول إلى لوحة الأدمن');
+      } else {
+        // Normal user login
+        state.currentUserEmail = email;
+        storage.set('wafarle_user_email', email);
+        showToast('تم تسجيل دخولك بنجاح');
+        if (state.currentLocation) {
+          showScreen('store-screen');
+          renderStore();
+        } else {
+          showScreen('location-screen');
+        }
+      }
+    });
+
+    document.getElementById('btn-back-to-store').addEventListener('click', () => {
+      showScreen('store-screen');
+      renderStore();
+    });
+
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeAdminTab = btn.dataset.adminTab;
+        renderAdmin();
+      });
+    });
+
+    document.getElementById('btn-clear-records').addEventListener('click', () => {
+      state.records = [];
+      storage.set('wafarle_records', []);
+      renderAdmin();
+      showToast('تم مسح السجل', 'info');
+    });
+
+    document.getElementById('add-product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('prod-name').value.trim();
+      const category = document.getElementById('prod-category').value;
+      const price = Number(document.getElementById('prod-price').value);
+      const emoji = document.getElementById('prod-emoji').value.trim() || '🛍️';
+      if (!name || !price) return;
+
+      const newProd = {
+        id: 'p_' + Date.now(),
+        name,
+        category,
+        price,
+        emoji,
+        desc: ''
+      };
+      state.products.unshift(newProd);
+      storage.set('wafarle_products', state.products);
+      document.getElementById('add-product-form').reset();
+      document.getElementById('prod-emoji').value = '🛍️';
+      renderAdmin();
+      renderStore();
+      showToast('تمت إضافة المنتج بنجاح');
+    });
+
+    document.getElementById('db-config-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = document.getElementById('firebase-url-input').value.trim();
+      if (url && !url.startsWith('https://')) {
+        showToast('يجب أن يبدأ الرابط بـ https://', 'error');
+        return;
+      }
+      state.firebaseUrl = url;
+      storage.set('wafarle_firebase_url', url);
+      fetchRecordsFromCloud();
+      renderAdmin();
+      showToast('تم حفظ إعدادات قاعدة البيانات بنجاح ☁️');
+    });
+
+    document.getElementById('btn-reset-db').addEventListener('click', () => {
+      state.firebaseUrl = '';
+      storage.set('wafarle_firebase_url', '');
+      document.getElementById('firebase-url-input').value = '';
+      renderAdmin();
+      showToast('تم الرجوع للتخزين المحلي', 'info');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+      renderStore();
+    });
+  </script>
+</body>
+</html>
